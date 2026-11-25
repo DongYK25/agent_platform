@@ -148,11 +148,11 @@ class ImportRAG:
     
     def text_to_vectors(self, chunks: list[str]):
         """使用 Embedding 模型把每个文本块转换成一个向量。"""
-        model = SentenceTransformer(EMBEDDING_MODEL)
+        # model = SentenceTransformer(EMBEDDING_MODEL)
 
         # 输入是 list[str]，输出是二维数组：
         # 行数等于文本块数量，每一行都是一个文本块对应的 384 维向量。
-        embeddings = model.encode(
+        embeddings = model_embedding.encode(
             chunks,
             normalize_embeddings=True,
             show_progress_bar=False,

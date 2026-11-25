@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from fastapi import UploadFile
 from pydantic import BaseModel, Field, model_validator
 from tortoise.contrib.pydantic import pydantic_model_creator
 
@@ -39,13 +40,15 @@ DocumentList_Pydantic = pydantic_model_creator(
     name="DocumentList",
     exclude=(),
 )
-
-DocumentCreate_Pydantic = pydantic_model_creator(
-    Document,
-    name="DocumentCreate",
-    exclude_readonly=True,
-    exclude=("deleted_at", "is_deleted"),
-)
+class DocumentCreate_Pydantic(BaseModel):
+    kb_id: int = Field(ge=1)
+    file: UploadFile = Field(description="文档文件")
+# DocumentCreate_Pydantic = pydantic_model_creator(
+#     Document,
+#     name="DocumentCreate",
+#     exclude_readonly=True,
+#     exclude=("deleted_at", "is_deleted"),
+# )
 
 DocumentUpdate_Pydantic = pydantic_model_creator(
     Document,

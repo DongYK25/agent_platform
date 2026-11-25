@@ -7,18 +7,18 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import StateGraph, START, END
 # from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph.message import add_messages
-from dotenv import load_dotenv
+# from dotenv import load_dotenv
 from langgraph.prebuilt import ToolNode
 from psycopg.conninfo import make_conninfo
-
-load_dotenv(Path(__file__).resolve().parent / ".env")
+from core.config import settings
+# load_dotenv(Path(__file__).resolve().parent / ".env")
 
 class AgentState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
 
 llm = ChatOpenAI(
-    model=os.getenv("DEEPSEEK_MODEL") or "deepseek-v4-flash",
-    api_key=os.getenv("DEEPSEEK_API_KEY"),
+    model=settings.DEEPSEEK_MODEL,
+    api_key=settings.DEEPSEEK_API_KEY,
     base_url="https://api.deepseek.com",
 )
 
@@ -31,7 +31,7 @@ DB_SCHEMA = 'agent'
 
 def get_connection_info() -> str:
     """读取数据库连接地址，并指定数据表所在的 schema。"""
-    database_url = os.getenv("DATABASE_URL")
+    database_url = settings.DATABASE_URL
     return make_conninfo(
         database_url,
         options=f"-csearch_path={DB_SCHEMA}",

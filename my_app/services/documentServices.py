@@ -1,4 +1,12 @@
+﻿import uuid
 from datetime import datetime
+from pathlib import Path
+
+from fastapi.concurrency import run_in_threadpool
+
+from agent.baseConfig import get_connection_info
+from agent.baseRAG import ImportRAG
+from core.config import settings
 
 from models import Document
 from schemas.documentSchemas import (
@@ -7,7 +15,7 @@ from schemas.documentSchemas import (
     DocumentQuerySet,
     DocumentUpdate_Pydantic,
 )
-
+from fastapi import UploadFile
 
 async def get_instances(data: DocumentQuerySet):
     filters = data.model_dump(
@@ -24,8 +32,23 @@ async def get_instances(data: DocumentQuerySet):
     return [DocumentList_Pydantic.model_validate(instance) for instance in instances]
 
 
-async def create_instance(data: DocumentCreate_Pydantic):
-    instance = await Document.create(**data.model_dump())
+UPLOAD_DIR = Path(settings.UPLOAD_DIR)
+async def create_instance(kb_id: int, file: UploadFile):
+    ###检验知识库是否存在
+    kb = await Document.get_or_none(id=kb_id, is_deleted=False)
+    if not kb:
+        raise ValueError(f"知识库 {kb_id} 不存在")
+    
+    # 每次上传放在独立子目录，保留原文件名，避免同名文件互相覆盖。
+    save_path = UPLOAD_DIR / uuid.uuid4().hex / Path(file.filename).name
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    save_path.write_bytes(await file.read())
+
+    rag = ImportRAG(conninfo=get_connection_info(), txt_path=save_path, kb_id=kb_id)
+    # 切分、向量化、入库都是同步阻塞操作，放到线程池执行。
+    document_id = await run_in_threadpool(rag.ingest_text_file)
+
+    instance = await Document.get(id=document_id)
     return DocumentList_Pydantic.model_validate(instance)
 
 

@@ -24,7 +24,6 @@ async def get_instance(data: Annotated[KnowledgeBaseQuerySet, Query()]):
 async def create_instance(request: Request, data: KnowledgeBaseCreate_Pydantic):
     try:
         user_id = request.state.token_data.get("id")
-        print(111111,user_id)
         instance = await knowledgeBaseServices.create_instance(data,user_id)
     except ValueError as exc:
         return ResponseCommon.failed(msg=str(exc))

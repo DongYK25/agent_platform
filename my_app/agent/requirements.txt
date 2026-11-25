@@ -2,18 +2,18 @@
 # langchain-deepseek
 langchain
 langchain-openai
-python-dotenv
+# python-dotenv
 typing-extensions>=4.7
 langgraph
 # PostgresSaver 是独立扩展包，不包含在 langgraph 主包中。
 langgraph-checkpoint-postgres
 # PostgresSaver 使用 Psycopg 3；binary 适合本地学习和大多数部署环境。
 psycopg[binary]>=3.2
-IPython
-jupyter
+# IPython
+# jupyter
 
-langchain-community 
-pypdf 
+# langchain-community 
+# pypdf 
 langchain-text-splitters
 # 本地生成多语言文本向量（不需要调用收费的 Embedding API）
 sentence-transformers>=3.0

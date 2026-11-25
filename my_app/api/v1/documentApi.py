@@ -1,10 +1,9 @@
-from typing import Annotated
+﻿from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, File, Form, Query, UploadFile
 
 from schemas.commonSchemas import ResponseCommon
 from schemas.documentSchemas import (
-    DocumentCreate_Pydantic,
     DocumentQuerySet,
     DocumentUpdate_Pydantic,
 )
@@ -14,6 +13,7 @@ from services import documentServices
 router = APIRouter(prefix='/knowledgeDocuments', tags=['知识库文档管理'])
 
 
+
 @router.get("", response_model=ResponseCommon)
 async def get_instance(data: Annotated[DocumentQuerySet, Query()]):
     instances = await documentServices.get_instances(data)
@@ -21,9 +21,12 @@ async def get_instance(data: Annotated[DocumentQuerySet, Query()]):
 
 
 @router.post("", response_model=ResponseCommon)
-async def create_instance(data: DocumentCreate_Pydantic):
+async def create_instance(
+    kb_id: Annotated[int, Form(ge=1)],
+    file: Annotated[UploadFile, File()],
+):
     try:
-        instance = await documentServices.create_instance(data)
+        instance = await documentServices.create_instance(kb_id, file)
     except ValueError as exc:
         return ResponseCommon.failed(msg=str(exc))
 

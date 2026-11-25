@@ -5,9 +5,19 @@ requires-python = ">=3.11"
 dependencies = [
     "asyncpg>=0.32.0",
     "fastapi[standard]>=0.165.0",
+    "langchain>=1.5.2",
+    "langchain-openai>=1.8.5",
+    "langchain-text-splitters>=1.2.0",
+    "langgraph>=1.2.24",
+    "langgraph-checkpoint-postgres>=3.2.1",
+    "pgvector>=0.3",
+    "psycopg[binary]>=3.2",
     "pycasbin>=2.8.0",
     "pyjwt>=2.15.1",
+    "python-dotenv>=1.2.4",
+    "sentence-transformers>=3.0",
     "tortoise-orm[psycopg]>=1.1.9",
+    "typing-extensions>=4.7",
 ]
 
 [[tool.uv.index]]
