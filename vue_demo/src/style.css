@@ -109,6 +109,17 @@ a { color: inherit; }
 .badge--pending { background: #f6edd9; color: #8a5a12; }
 .badge--processing { background: #e5eef8; color: #1d5c8a; }
 .badge--done { background: #e5f3ea; color: #1d6b3c; }
+.badge--completed { background: #e5f3ea; color: #1d6b3c; }
+.badge--failed { background: var(--danger-soft); color: var(--danger); }
+.muted-text { color: var(--muted); }
+.banner--ok { background: var(--accent-soft); color: var(--accent-strong); }
+.text-danger { color: var(--danger) !important; }
+.link { color: var(--accent-strong); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.back-link { display: inline-block; margin-bottom: 0.75rem; color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+.back-link:hover { color: var(--ink); }
+.cell-clip { display: inline-block; max-width: 18rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.row-actions .btn { display: inline-block; text-decoration: none; }
 
 .login {
   min-height: 100vh;

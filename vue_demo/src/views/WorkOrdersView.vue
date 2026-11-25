@@ -13,16 +13,19 @@ import ConfirmDialog from '../components/ConfirmDialog.vue'
 import Modal from '../components/Modal.vue'
 import PageHeader from '../components/PageHeader.vue'
 import { labelOf, priorities, workOrderStatuses } from '../constants'
+import { currentUserId } from '../session'
 import { formatTime } from '../utils/format'
 
-const limit = 10
-const offset = ref(0)
+const pageSize = 10
+const page = ref(1)
 const orders = ref<WorkOrder[]>([])
 const loading = ref(false)
 const error = ref('')
 const editorOpen = ref(false)
 const saving = ref(false)
 const editingId = ref<number | null>(null)
+// PUT 是整体覆盖，编辑时保留原记录里表单没有的字段。
+const editingOrder = ref<WorkOrder | null>(null)
 const formError = ref('')
 const pendingDelete = ref<WorkOrder | null>(null)
 const deleting = ref(false)
@@ -37,8 +40,7 @@ const form = reactive({
   remark: '',
 })
 
-const page = computed(() => offset.value / limit + 1)
-const hasNext = computed(() => orders.value.length === limit)
+const hasNext = computed(() => orders.value.length === pageSize)
 const editorTitle = computed(() => (editingId.value == null ? '新建工单' : '编辑工单'))
 
 function badgeClass(status?: string | null) {
@@ -52,7 +54,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const data = await listWorkOrders(offset.value, limit)
+    const data = await listWorkOrders({ page: page.value, page_size: pageSize })
     orders.value = Array.isArray(data) ? data : []
   } catch (err) {
     orders.value = []
@@ -75,16 +77,19 @@ function resetForm() {
 
 function openCreate() {
   editingId.value = null
+  editingOrder.value = null
   resetForm()
   editorOpen.value = true
 }
 
 async function openEdit(order: WorkOrder) {
   editingId.value = order.id
+  editingOrder.value = null
   resetForm()
   editorOpen.value = true
   try {
     const detail = await getWorkOrder(order.id)
+    editingOrder.value = detail
     form.title = detail.title ?? ''
     form.content = detail.content ?? ''
     form.status = detail.status || 'pending'
@@ -130,9 +135,24 @@ async function save() {
   saving.value = true
   try {
     if (editingId.value == null) {
-      await createWorkOrder(payload)
+      const creatorId = currentUserId()
+      if (creatorId == null) {
+        formError.value = '登录信息里没有用户 ID，请重新登录'
+        return
+      }
+      await createWorkOrder({ ...payload, creator_id: creatorId })
     } else {
-      await updateWorkOrder(editingId.value, { id: editingId.value, ...payload })
+      const original = editingOrder.value
+      if (!original) {
+        formError.value = '工单详情还没加载完成'
+        return
+      }
+      await updateWorkOrder({
+        ...payload,
+        id: editingId.value,
+        creator_id: original.creator_id,
+        finished_at: original.finished_at ?? null,
+      })
     }
     editorOpen.value = false
     await load()
@@ -149,7 +169,7 @@ async function confirmDelete() {
   try {
     await deleteWorkOrder(pendingDelete.value.id)
     pendingDelete.value = null
-    if (orders.value.length === 1 && offset.value > 0) offset.value -= limit
+    if (orders.value.length === 1 && page.value > 1) page.value -= 1
     await load()
   } catch (err) {
     error.value = errorMessage(err)
@@ -159,14 +179,14 @@ async function confirmDelete() {
 }
 
 function prevPage() {
-  if (offset.value === 0) return
-  offset.value -= limit
+  if (page.value === 1) return
+  page.value -= 1
   load()
 }
 
 function nextPage() {
   if (!hasNext.value) return
-  offset.value += limit
+  page.value += 1
   load()
 }
 
@@ -223,7 +243,7 @@ onMounted(load)
     </div>
 
     <footer class="pager">
-      <button class="btn btn--ghost" type="button" :disabled="offset === 0 || loading" @click="prevPage">
+      <button class="btn btn--ghost" type="button" :disabled="page === 1 || loading" @click="prevPage">
         上一页
       </button>
       <span>第 {{ page }} 页</span>

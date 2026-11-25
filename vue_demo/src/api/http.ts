@@ -6,7 +6,20 @@ import { session } from '../session'
  * 成功时拆掉 { code, msg, data }，调用方只拿到 data。
  * 401 交给 main.ts 注册的回调，用来退出登录。
  */
-const BASE = import.meta.env.VITE_API_BASE || '/api'
+const BASE = import.meta.env.VITE_API_BASE || '/api/v1'
+
+type QueryValue = string | number | boolean | null | undefined
+
+/** 拼查询串，跳过 null / undefined / 空字符串。 */
+export function toQuery(params: Record<string, QueryValue>) {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value === null || value === undefined || value === '') continue
+    query.set(key, String(value))
+  }
+  const text = query.toString()
+  return text ? `?${text}` : ''
+}
 
 export class ApiError extends Error {
   status: number
@@ -40,7 +53,8 @@ function readMessage(body: unknown, fallback: string) {
 
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
-  if (init.body && !headers.has('Content-Type')) {
+  // FormData 由浏览器自动带 multipart boundary，不能手动设置 Content-Type。
+  if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
   if (session.token) {

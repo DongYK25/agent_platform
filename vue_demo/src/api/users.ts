@@ -1,25 +1,25 @@
-import { request } from './http'
-import type { User, UserCreate, UserUpdate } from './types'
+import { request, toQuery } from './http'
+import type { PageQuery, User, UserCreate, UserUpdate } from './types'
 
-export function listUsers(offset = 0, limit = 10) {
-  const query = new URLSearchParams({ offset: String(offset), limit: String(limit) })
-  return request<User[]>(`/users/?${query.toString()}`)
+export function listUsers(params: PageQuery & { id?: number } = {}) {
+  return request<User[]>(`/users${toQuery({ ...params })}`)
 }
 
+/** 后端成功时 data 为提示文本。 */
 export function createUser(body: UserCreate) {
-  return request<User>('/users/', {
+  return request<string>('/users', {
     method: 'POST',
     body: JSON.stringify(body),
   })
 }
 
-export function updateUser(id: number, body: UserUpdate) {
-  return request<User>(`/users/${id}`, {
-    method: 'PATCH',
+export function updateUser(body: UserUpdate) {
+  return request<string>('/users', {
+    method: 'PUT',
     body: JSON.stringify(body),
   })
 }
 
 export function deleteUser(id: number) {
-  return request<null>(`/users/${id}`, { method: 'DELETE' })
+  return request<string>(`/users${toQuery({ id })}`, { method: 'DELETE' })
 }

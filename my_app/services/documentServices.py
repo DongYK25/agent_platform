@@ -8,7 +8,7 @@ from agent.baseConfig import get_connection_info
 from agent.baseRAG import ImportRAG
 from core.config import settings
 
-from models import Document
+from models import Document,KnowledgeBase
 from schemas.documentSchemas import (
     DocumentCreate_Pydantic,
     DocumentList_Pydantic,
@@ -35,7 +35,7 @@ async def get_instances(data: DocumentQuerySet):
 UPLOAD_DIR = Path(settings.UPLOAD_DIR)
 async def create_instance(kb_id: int, file: UploadFile):
     ###检验知识库是否存在
-    kb = await Document.get_or_none(id=kb_id, is_deleted=False)
+    kb = await KnowledgeBase.get_or_none(id=kb_id, is_deleted=False)
     if not kb:
         raise ValueError(f"知识库 {kb_id} 不存在")
     

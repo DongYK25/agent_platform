@@ -9,6 +9,8 @@ const router = useRouter()
 const nav = [
   { to: '/work-orders', label: '工单', hint: '处理事项' },
   { to: '/users', label: '用户', hint: '账号' },
+  { to: '/roles', label: '角色', hint: '权限' },
+  { to: '/knowledge-bases', label: '知识库', hint: '文档' },
   { to: '/chat', label: '对话', hint: 'Agent' },
   { to: '/knowledge-agent', label: '知识助手', hint: '企业知识库' },
 ]
