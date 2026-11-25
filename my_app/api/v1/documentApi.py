@@ -1,0 +1,50 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Query
+
+from schemas.commonSchemas import ResponseCommon
+from schemas.documentSchemas import (
+    DocumentCreate_Pydantic,
+    DocumentQuerySet,
+    DocumentUpdate_Pydantic,
+)
+from services import documentServices
+
+
+router = APIRouter(prefix='/knowledgeDocuments', tags=['知识库文档管理'])
+
+
+@router.get("", response_model=ResponseCommon)
+async def get_instance(data: Annotated[DocumentQuerySet, Query()]):
+    instances = await documentServices.get_instances(data)
+    return ResponseCommon.success(data=instances)
+
+
+@router.post("", response_model=ResponseCommon)
+async def create_instance(data: DocumentCreate_Pydantic):
+    try:
+        instance = await documentServices.create_instance(data)
+    except ValueError as exc:
+        return ResponseCommon.failed(msg=str(exc))
+
+    return ResponseCommon.success(data=instance)
+
+
+# @router.put("", response_model=ResponseCommon)
+async def update_instance(data: DocumentUpdate_Pydantic):
+    try:
+        instance = await documentServices.update_instance(data)
+    except ValueError as exc:
+        return ResponseCommon.failed(msg=str(exc))
+
+    if not instance:
+        return ResponseCommon.failed(msg="数据不存在", code=404)
+    return ResponseCommon.success(data=instance)
+
+
+@router.delete("", response_model=ResponseCommon)
+async def delete_instance(id: Annotated[int, Query(ge=1)]):
+    instance = await documentServices.delete_instance(id)
+    if not instance:
+        return ResponseCommon.failed(msg="数据不存在", code=404)
+    return ResponseCommon.success(data="删除成功")
