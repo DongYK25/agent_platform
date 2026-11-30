@@ -50,10 +50,10 @@ class QueryRAG:
         return query_vector
 
     @classmethod
-    def search_similar_chunks(cls,query_vector,kb_id: int,top_k: int = 3) -> list[dict]:
+    def search_similar_chunks(cls,query_vector,kb_id: int=0,top_k: int = 3) -> list[dict]:
         """从指定知识库中找出与问题最相似的文本块。"""
-        if kb_id <= 0:
-            raise ValueError("kb_id 必须是正整数")
+        # if kb_id <= 0:
+        #     raise ValueError("kb_id 必须是正整数")
         if top_k <= 0:
             raise ValueError("top_k 必须是正整数")
 
@@ -70,12 +70,11 @@ class QueryRAG:
                     dc.embedding <=> %s AS cosine_distance
                 FROM document_chunks AS dc
                 JOIN documents AS d ON d.id = dc.document_id
-                WHERE d.kb_id = %s
-                  AND d.status = 'completed'
+                WHERE d.status = 'completed'
                 ORDER BY cosine_distance
                 LIMIT %s
                 """,
-                (query_vector, kb_id, top_k),
+                (query_vector, top_k),
             ).fetchall()
 
         # pgvector 的 <=> 返回余弦距离：距离越小，两个向量越接近。

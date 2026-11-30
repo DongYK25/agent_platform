@@ -22,9 +22,9 @@ class WorkOrderQuerySet(BaseModel):
     finished_at: datetime | None = None
     deleted_at: datetime | None = None
     is_deleted: bool | None = None
-    page: int | None = Field(default=None, ge=1, description="页码，从 1 开始")
+    page: int | None = Field(default=1, ge=1, description="页码，从 1 开始")
     page_size: int | None = Field(
-        default=None,
+        default=20,
         ge=1,
         le=100,
         description="每页数量，最大 100",
