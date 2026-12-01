@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query
 from schemas.commonSchemas import ResponseCommon
 from schemas.workOrderSchemas import WorkOrderCreate_Pydantic, WorkOrderQuerySet, WorkOrderUpdate_Pydantic
 from services import workOrderServices
+from fastapi import Request
 
 
 router = APIRouter(prefix="/workOrders", tags=["工作订单管理"])
@@ -17,9 +18,10 @@ async def get_instance(data: Annotated[WorkOrderQuerySet, Query()]):
 
 
 @router.post("", response_model=ResponseCommon)
-async def create_instance(data: WorkOrderCreate_Pydantic):
+async def create_instance(request: Request, data: WorkOrderCreate_Pydantic):
     try:
-        instance = await workOrderServices.create_instance(data)
+        user_id = request.state.token_data.get("id")
+        instance = await workOrderServices.create_instance(data, user_id)
     except ValueError as exc:
         return ResponseCommon.failed(msg=str(exc))
 

@@ -15,6 +15,8 @@ from core.config import settings
 
 class AgentState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
+    user_id: int | None = None
+    role: str | None = None
 
 llm = ChatOpenAI(
     model=settings.DEEPSEEK_MODEL,
