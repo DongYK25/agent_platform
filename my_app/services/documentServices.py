@@ -1,4 +1,4 @@
-﻿import uuid
+import uuid
 from datetime import datetime
 from pathlib import Path
 
@@ -11,13 +11,12 @@ from core.config import settings
 from models import Document,KnowledgeBase
 from schemas.documentSchemas import (
     DocumentCreate_Pydantic,
-    DocumentList_Pydantic,
     DocumentQuerySet,
     DocumentUpdate_Pydantic,
 )
 from fastapi import UploadFile
 
-async def get_instances(data: DocumentQuerySet):
+async def get_instances(data: DocumentQuerySet) -> list[Document]:
     filters = data.model_dump(
         exclude={"page", "page_size", "is_deleted"},
         exclude_none=True,
@@ -28,8 +27,7 @@ async def get_instances(data: DocumentQuerySet):
         offset = (data.page - 1) * data.page_size
         query = query.offset(offset).limit(data.page_size)
 
-    instances = await query.all()
-    return [DocumentList_Pydantic.model_validate(instance) for instance in instances]
+    return await query.all()
 
 
 UPLOAD_DIR = Path(settings.UPLOAD_DIR)
@@ -49,17 +47,17 @@ async def create_instance(kb_id: int, file: UploadFile):
     document_id = await run_in_threadpool(rag.ingest_text_file)
 
     instance = await Document.get(id=document_id)
-    return DocumentList_Pydantic.model_validate(instance)
+    return instance
 
 
-async def update_instance(data: DocumentUpdate_Pydantic):
+async def update_instance(data: DocumentUpdate_Pydantic) -> Document | None:
     instance = await Document.get_or_none(id=data.id, is_deleted=False)
     if not instance:
         return None
 
     instance.update_from_dict(data.model_dump(exclude={"id"}))
     await instance.save()
-    return DocumentList_Pydantic.model_validate(instance)
+    return instance
 
 
 async def delete_instance(id: int):

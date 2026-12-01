@@ -4,13 +4,12 @@ from common import role_data
 from models import Role
 from schemas.roleSchemas import (
     RoleCreate_Pydantic,
-    RoleList_Pydantic,
     RoleQuerySet,
     RoleUpdate_Pydantic,
 )
 
 
-async def get_instances(data: RoleQuerySet):
+async def get_instances(data: RoleQuerySet) -> list[Role]:
     filters = data.model_dump(
         exclude={"page", "page_size", "is_deleted"},
         exclude_none=True,
@@ -21,17 +20,16 @@ async def get_instances(data: RoleQuerySet):
         offset = (data.page - 1) * data.page_size
         query = query.offset(offset).limit(data.page_size)
 
-    instances = await query.all()
-    return [RoleList_Pydantic.model_validate(instance) for instance in instances]
+    return await query.all()
 
 
-async def create_instance(data: RoleCreate_Pydantic):
+async def create_instance(data: RoleCreate_Pydantic) -> Role:
     instance = await Role.create(**data.model_dump())
     await role_data.update_location_role()
-    return RoleList_Pydantic.model_validate(instance)
+    return instance
 
 
-async def update_instance(data: RoleUpdate_Pydantic):
+async def update_instance(data: RoleUpdate_Pydantic) -> Role | None:
     instance = await Role.get_or_none(id=data.id, is_deleted=False)
     if not instance:
         return None
@@ -39,10 +37,10 @@ async def update_instance(data: RoleUpdate_Pydantic):
     instance.update_from_dict(data.model_dump(exclude={"id"}))
     await instance.save()
     await role_data.update_location_role()
-    return RoleList_Pydantic.model_validate(instance)
+    return instance
 
 
-async def delete_instance(id: int):
+async def delete_instance(id: int) -> Role | None:
     instance = await Role.get_or_none(id=id, is_deleted=False)
     if not instance:
         return None

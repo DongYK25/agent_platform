@@ -6,7 +6,7 @@ from langgraph.graph import StateGraph, START, END
 from pydantic import BaseModel, Field
 from agent.baseConfig import AgentState, llm
 from agent.asyncBaseCheckpointer import AsyncShortMemoryCheckpointer
-from schemas.workOrderSchemas import WorkOrderQuerySet
+from schemas.workOrderSchemas import WorkOrderList_Pydantic, WorkOrderQuerySet
 from services import workOrderServices
 
 # 与 workOrderQuery.py 的区别：
@@ -62,7 +62,7 @@ async def query_work_order(state: WorkOrderQueryState) -> dict:
     # 把模型给的参数转换成后端的 WorkOrderQuerySet；creator_id 来自 state（登录用户），不来自模型
     params = WorkOrderQuerySet(**state["query_params"], creator_id=state["user_id"])
     instances = await workOrderServices.get_instances(params)
-    result = [instance.model_dump(mode="json") for instance in instances]
+    result = [WorkOrderList_Pydantic.model_validate(instance).model_dump(mode="json") for instance in instances]
 
     response = await llm.ainvoke(
         list(state["messages"])

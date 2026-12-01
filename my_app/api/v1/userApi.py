@@ -4,7 +4,12 @@ from fastapi import APIRouter, Query
 
 from core.jwt import create_token
 from schemas.commonSchemas import ResponseCommon
-from schemas.userSchemas import UserCreate_Pydantic, UserQuerySet, UserUpdate_Pydantic
+from schemas.userSchemas import (
+    UserCreate_Pydantic,
+    UserList_Pydantic,
+    UserQuerySet,
+    UserUpdate_Pydantic,
+)
 from services import userServices
 
 
@@ -24,7 +29,9 @@ async def create_user(data: UserCreate_Pydantic):
 @router.get("", response_model=ResponseCommon)
 async def get_user(data: Annotated[UserQuerySet, Query()]):
     users = await userServices.get_user(data)
-    return ResponseCommon.success(data=users)
+    return ResponseCommon.success(
+        data=[UserList_Pydantic.model_validate(user) for user in users]
+    )
 
 
 @router.put("", response_model=ResponseCommon)

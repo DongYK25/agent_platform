@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query
 from schemas.commonSchemas import ResponseCommon
 from schemas.knowledgeBaseSchemas import (
     KnowledgeBaseCreate_Pydantic,
+    KnowledgeBaseList_Pydantic,
     KnowledgeBaseQuerySet,
     KnowledgeBaseUpdate_Pydantic,
 )
@@ -17,7 +18,9 @@ router = APIRouter(prefix='/knowledgeBases', tags=['知识库管理'])
 @router.get("", response_model=ResponseCommon)
 async def get_instance(data: Annotated[KnowledgeBaseQuerySet, Query()]):
     instances = await knowledgeBaseServices.get_instances(data)
-    return ResponseCommon.success(data=instances)
+    return ResponseCommon.success(
+        data=[KnowledgeBaseList_Pydantic.model_validate(instance) for instance in instances]
+    )
 
 
 @router.post("", response_model=ResponseCommon)
@@ -28,7 +31,7 @@ async def create_instance(request: Request, data: KnowledgeBaseCreate_Pydantic):
     except ValueError as exc:
         return ResponseCommon.failed(msg=str(exc))
 
-    return ResponseCommon.success(data=instance)
+    return ResponseCommon.success(data=KnowledgeBaseList_Pydantic.model_validate(instance))
 
 
 @router.put("", response_model=ResponseCommon)
@@ -40,7 +43,7 @@ async def update_instance(data: KnowledgeBaseUpdate_Pydantic):
 
     if not instance:
         return ResponseCommon.failed(msg="数据不存在", code=404)
-    return ResponseCommon.success(data=instance)
+    return ResponseCommon.success(data=KnowledgeBaseList_Pydantic.model_validate(instance))
 
 
 @router.delete("", response_model=ResponseCommon)

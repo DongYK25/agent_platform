@@ -3,13 +3,12 @@ from datetime import datetime
 from models.user import User
 from schemas.userSchemas import (
     UserCreate_Pydantic,
-    UserList_Pydantic,
     UserQuerySet,
     UserUpdate_Pydantic,
 )
 
 
-async def get_user(data: UserQuerySet) -> list[UserList_Pydantic]:
+async def get_user(data: UserQuerySet) -> list[User]:
     filters = data.model_dump(
         exclude={"page", "page_size"},
         exclude_none=True,
@@ -20,8 +19,7 @@ async def get_user(data: UserQuerySet) -> list[UserList_Pydantic]:
         offset = (data.page - 1) * data.page_size
         query = query.offset(offset).limit(data.page_size)
 
-    users = await query.all()
-    return [UserList_Pydantic.model_validate(user) for user in users]
+    return await query.all()
 
 
 async def create_user(data: UserCreate_Pydantic) -> User:

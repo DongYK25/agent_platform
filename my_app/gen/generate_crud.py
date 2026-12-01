@@ -269,13 +269,12 @@ def render_service(names: Names) -> str:
 from models import {names.model}
 from schemas.{names.schema_module} import (
     {names.model}Create_Pydantic,
-    {names.model}List_Pydantic,
     {names.model}QuerySet,
     {names.model}Update_Pydantic,
 )
 
 
-async def get_instances(data: {names.model}QuerySet):
+async def get_instances(data: {names.model}QuerySet) -> list[{names.model}]:
     filters = data.model_dump(
         exclude={{"page", "page_size", "is_deleted"}},
         exclude_none=True,
@@ -286,26 +285,24 @@ async def get_instances(data: {names.model}QuerySet):
         offset = (data.page - 1) * data.page_size
         query = query.offset(offset).limit(data.page_size)
 
-    instances = await query.all()
-    return [{names.model}List_Pydantic.model_validate(instance) for instance in instances]
+    return await query.all()
 
 
-async def create_instance(data: {names.model}Create_Pydantic):
-    instance = await {names.model}.create(**data.model_dump())
-    return {names.model}List_Pydantic.model_validate(instance)
+async def create_instance(data: {names.model}Create_Pydantic) -> {names.model}:
+    return await {names.model}.create(**data.model_dump())
 
 
-async def update_instance(data: {names.model}Update_Pydantic):
+async def update_instance(data: {names.model}Update_Pydantic) -> {names.model} | None:
     instance = await {names.model}.get_or_none(id=data.id, is_deleted=False)
     if not instance:
         return None
 
     instance.update_from_dict(data.model_dump(exclude={{"id"}}))
     await instance.save()
-    return {names.model}List_Pydantic.model_validate(instance)
+    return instance
 
 
-async def delete_instance(id: int):
+async def delete_instance(id: int) -> {names.model} | None:
     instance = await {names.model}.get_or_none(id=id, is_deleted=False)
     if not instance:
         return None
@@ -325,6 +322,7 @@ from fastapi import APIRouter, Query
 from schemas.commonSchemas import ResponseCommon
 from schemas.{names.schema_module} import (
     {names.model}Create_Pydantic,
+    {names.model}List_Pydantic,
     {names.model}QuerySet,
     {names.model}Update_Pydantic,
 )
@@ -337,7 +335,9 @@ router = APIRouter(prefix={prefix!r}, tags=[{tag!r}])
 @router.get("", response_model=ResponseCommon)
 async def get_instance(data: Annotated[{names.model}QuerySet, Query()]):
     instances = await {names.service_module}.get_instances(data)
-    return ResponseCommon.success(data=instances)
+    return ResponseCommon.success(
+        data=[{names.model}List_Pydantic.model_validate(instance) for instance in instances]
+    )
 
 
 @router.post("", response_model=ResponseCommon)
@@ -347,7 +347,7 @@ async def create_instance(data: {names.model}Create_Pydantic):
     except ValueError as exc:
         return ResponseCommon.failed(msg=str(exc))
 
-    return ResponseCommon.success(data=instance)
+    return ResponseCommon.success(data={names.model}List_Pydantic.model_validate(instance))
 
 
 @router.put("", response_model=ResponseCommon)
@@ -359,7 +359,7 @@ async def update_instance(data: {names.model}Update_Pydantic):
 
     if not instance:
         return ResponseCommon.failed(msg="数据不存在", code=404)
-    return ResponseCommon.success(data=instance)
+    return ResponseCommon.success(data={names.model}List_Pydantic.model_validate(instance))
 
 
 @router.delete("", response_model=ResponseCommon)

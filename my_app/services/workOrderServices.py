@@ -14,7 +14,7 @@ from schemas.workOrderSchemas import (
 )
 
 
-async def get_instances(data: WorkOrderQuerySet):
+async def get_instances(data: WorkOrderQuerySet) -> list[WorkOrder]:
     filters = data.model_dump(
         exclude={"page", "page_size"},
         exclude_none=True, ### 排除 None 值，避免查询时包含 NULL 值
@@ -25,8 +25,7 @@ async def get_instances(data: WorkOrderQuerySet):
         offset = (data.page - 1) * data.page_size
         query = query.offset(offset).limit(data.page_size)
 
-    instances = await query.all()
-    return [WorkOrderList_Pydantic.model_validate(instance) for instance in instances]
+    return await query.all()
 
 
 AGENT_MAX_PAGE_SIZE = 20
@@ -64,24 +63,27 @@ async def query_work_orders_tool(
         return "没有查询到符合条件的工单。"
     # 返回 JSON 字符串；直接返回 dict 列表会被 ToolMessage 当成内容块解析
     return json.dumps(
-        [instance.model_dump(mode="json") for instance in instances],
+        [
+            WorkOrderList_Pydantic.model_validate(instance).model_dump(mode="json")
+            for instance in instances
+        ],
         ensure_ascii=False,
     )
 
 
 async def create_instance(data: WorkOrderCreate_Pydantic, user_id: int):
     instance = await WorkOrder.create(**data.model_dump(), creator_id=user_id)
-    return WorkOrderList_Pydantic.model_validate(instance)
+    return instance
 
 
 
-async def update_instance(data: WorkOrderUpdate_Pydantic):
+async def update_instance(data: WorkOrderUpdate_Pydantic) -> WorkOrder | None:
     instance = await WorkOrder.get_or_none(id=data.id, is_deleted=False)
     if not instance:
         return None
     instance.update_from_dict(data.model_dump(exclude={"id"}))
     await instance.save()
-    return WorkOrderList_Pydantic.model_validate(instance)
+    return instance
 
 
 async def delete_instance(id: int):
