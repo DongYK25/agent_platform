@@ -96,7 +96,7 @@ def build_graph() -> StateGraph:
 ChatAgentGraph = build_graph()
 
 
-async def chat_agent(user_input: str, session_uid: str, user_uid: str, user_id: int) -> str:
+async def chat_agent_workOrder(user_input: str, session_uid: str, user_uid: str, user_id: int) -> str:
     """与智能体进行对话。user_id 应来自登录 token（如 request.state.token_data["id"]）。"""
     memory = AsyncShortMemoryCheckpointer(graph=ChatAgentGraph)
     return await memory.chat(
@@ -116,7 +116,7 @@ async def main() -> None:
     async with register_orm:
         for question in ["你知道世界上最大的城市吗", "帮我查一下我待处理的工单"]:
             print(111, datetime.now())
-            ai_response = await chat_agent(question, session_uid, user_uid, user_id=1)
+            ai_response = await chat_agent_workOrder(question, session_uid, user_uid, user_id=1)
             print("AI:", ai_response)
             print(222, datetime.now())
 

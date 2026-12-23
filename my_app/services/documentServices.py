@@ -2,10 +2,8 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-from fastapi.concurrency import run_in_threadpool
-
 from agent.baseConfig import get_connection_info
-from agent.baseRAG import ImportRAG
+from agent.asyncBaseRAG import ImportRAG
 from core.config import settings
 
 from models import Document,KnowledgeBase
@@ -43,8 +41,8 @@ async def create_instance(kb_id: int, file: UploadFile):
     save_path.write_bytes(await file.read())
 
     rag = ImportRAG(conninfo=get_connection_info(), txt_path=save_path, kb_id=kb_id)
-    # 切分、向量化、入库都是同步阻塞操作，放到线程池执行。
-    document_id = await run_in_threadpool(rag.ingest_text_file)
+    # 异步版本：向量化在 asyncBaseRAG 内部放到线程执行，入库使用异步连接。
+    document_id = await rag.ingest_text_file()
 
     instance = await Document.get(id=document_id)
     return instance

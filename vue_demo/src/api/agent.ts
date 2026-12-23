@@ -1,4 +1,4 @@
-import { request } from './http'
+import { request, toQuery } from './http'
 
 export interface ChatSession {
   id: string
@@ -45,10 +45,12 @@ export function sendChat(msg: string, sessionUid: string) {
   })
 }
 
-/** 企业知识库助手仅调用此接口，会话 ID 由前端创建。 */
+/** 企业知识库助手：GET /kbchat，会话 ID 由前端创建。 */
 export function sendKnowledgeAgentMessage(msg: string, sessionUid: string) {
-  return request<string>('/agent/chat/ai_response', {
-    method: 'POST',
-    body: JSON.stringify({ msg, session_uid: sessionUid }),
-  })
+  return request<string>(`/kbchat${toQuery({ user_input: msg, session_uid: sessionUid })}`)
+}
+
+/** 工单助手：可查询当前登录用户的工单，用户身份由后端从 token 读取。 */
+export function sendWorkOrderAgentMessage(msg: string, sessionUid: string) {
+  return request<string>(`/kbchat/workOrder${toQuery({ user_input: msg, session_uid: sessionUid })}`)
 }

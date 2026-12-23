@@ -7,6 +7,7 @@ import KnowledgeBasesView from '../views/KnowledgeBasesView.vue'
 import KnowledgeDocumentsView from '../views/KnowledgeDocumentsView.vue'
 import LoginView from '../views/LoginView.vue'
 import RolesView from '../views/RolesView.vue'
+import WorkOrderAgentView from '../views/WorkOrderAgentView.vue'
 import UsersView from '../views/UsersView.vue'
 import WorkOrdersView from '../views/WorkOrdersView.vue'
 
@@ -45,6 +46,11 @@ export const router = createRouter({
           path: 'knowledge-agent',
           component: KnowledgeAgentView,
           meta: { title: '企业知识助手', fill: true },
+        },
+        {
+          path: 'work-order-agent',
+          component: WorkOrderAgentView,
+          meta: { title: '工单助手', fill: true },
         },
       ],
     },

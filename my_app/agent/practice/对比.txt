@@ -1,0 +1,11 @@
+两个文件调用 llm 的次数一样。
+
+工单相关的问题，两边都调用 2 次：
+
+workOrderQuery.py：第 1 次是 process，模型返回 tool_calls，然后 ToolNode 执行查询，不调 llm。第 2 次是回到 process，根据 ToolMessage 生成回答。
+workOrderQuery2.py：第 1 次是 process 的结构化输出，用来解析参数。第 2 次是 query_work_order 里根据查询结果生成回答。
+无关问题，两边都只调用 1 次：
+
+workOrderQuery.py：模型不调用工具，直接给出回答。
+workOrderQuery2.py：结构化输出返回 related=False，后面的拒答话术是代码写死的，不再调 llm。
+次数可能变多的情况： workOrderQuery.py 有 tools → process 这个循环。如果模型觉得结果不够，比如想再查一页，或者再换个条件查一次，每多一轮工具调用就多 1 次 llm 调用。次数取决于模型的判断。workOrderQuery2.py 的流程是固定的，最多 2 次。

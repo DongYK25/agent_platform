@@ -13,6 +13,7 @@ const nav = [
   { to: '/knowledge-bases', label: '知识库', hint: '文档' },
   { to: '/chat', label: '对话', hint: 'Agent' },
   { to: '/knowledge-agent', label: '知识助手', hint: '企业知识库' },
+  { to: '/work-order-agent', label: '工单助手', hint: '查询工单' },
 ]
 
 const initial = computed(() => (session.username || '?').slice(0, 1).toUpperCase())
